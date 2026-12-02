@@ -21,14 +21,20 @@ export const ResumeDownloadButtons = ({
   <div
     className={cns(
       `
-        grid grid-cols-3 gap-3
-        desktop-s:grid-cols-1
+        grid grid-cols-2 gap-3
+        tablet-s:grid-cols-1
       `,
       className,
     )}
   >
     {RESUME_DOWNLOADS.map(({ variant, label }) => (
-      <div key={variant}>
+      <div
+        key={variant}
+        className={`
+          first:col-span-2
+          tablet-s:first:col-span-1
+        `}
+      >
         <Button
           dither
           wide
