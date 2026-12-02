@@ -128,6 +128,14 @@
       "to": "2026-08",
       "aside": true,
       "asideLabel": "Parallel track: Game development",
+      "resume": {
+        "summary": [
+          "Full-time gameplay and VR programming in Unreal Engine (C++ / Blueprints).",
+          "Shipped a solo VR game for Meta Quest 3; collaborated on the VR project Ocean Threshold.",
+          "On-device profiling, custom engine tooling.",
+          "Grew out of a long-running creative-coding practice; front-end work continues alongside."
+        ]
+      },
       "resumeVariants": ["web"],
       "domains": ["gamedev"],
       "summary": [
@@ -361,6 +369,13 @@
       "periodLabel": "2014 — present",
       "aside": true,
       "asideLabel": "Background: Web engineering",
+      "resume": {
+        "summary": [
+          "10+ years building production web software, in-office and remote.",
+          "Team workflows, version control, code review, and Scrum/Agile etc.",
+          "I had creative-coding practice alongside the web career, experimenting with physics programming, generative graphics and hackathon projects. Moving into gamedev was a deliberate step in that direction."
+        ]
+      },
       "resumeVariants": ["gamedev"],
       "domains": ["web"],
       "summary": [
@@ -416,7 +431,7 @@
       "id": "in2into",
       "from": "2025-01",
       "to": "2025-04",
-      "role": "Front-end",
+      "role": "WebAR Front-end",
       "employment": "Contract",
       "place": "In2Into",
       "href": "https://arcanumworks.com/projects/interactive-intoniilo-ssex/",
