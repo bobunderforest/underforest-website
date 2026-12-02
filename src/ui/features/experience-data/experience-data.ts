@@ -1,7 +1,6 @@
 import experience from 'app-data/experience.json'
 import resume from 'app-data/resume.json'
 import type {
-  Domain,
   EducationEntry,
   ExperienceEntry,
   ExperienceStatusKind,
@@ -23,12 +22,14 @@ export const EXPERIENCE_LAST_YEAR = Math.max(...experienceYears)
 export const LANGUAGES = experience.languages as MetaLine[]
 export const EDUCATION = experience.education as EducationEntry[]
 
-export const RESUME_VARIANTS = resume.variants as Record<
-  Domain,
-  { file: string; title: string; summary: string[] }
->
+export type ResumeVariant = keyof typeof resume.variants
 
-export const resumeFileHref = (variant: Domain) =>
+export const RESUME_VARIANTS: Record<
+  ResumeVariant,
+  { file: string; title: string; summary: string[] }
+> = resume.variants
+
+export const resumeFileHref = (variant: ResumeVariant) =>
   `/resume/${RESUME_VARIANTS[variant].file}`
 
 export const hasExperienceDetails = (entry: ExperienceEntry) =>

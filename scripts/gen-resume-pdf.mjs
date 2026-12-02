@@ -50,8 +50,13 @@ const durationLabel = (from, to) => {
 
 const periodYear = (value) => String(value ?? '').match(/\d{4}/)?.[0] ?? ''
 
-const matchesDomain = (domains, domain) =>
-  domain === 'unified' || (domains ?? []).includes(domain)
+const matchesVariantDomains = (domains, variant) =>
+  variant.domains.some((domain) => (domains ?? []).includes(domain))
+
+const selectVariantSkills = (skills, variant) =>
+  variant.skills
+    ? skills.filter((skill) => variant.skills.includes(skill.label))
+    : skills.filter((skill) => matchesVariantDomains(skill.domains, variant))
 
 const SKILL_AREAS = [
   'Engine & gameplay',
@@ -62,10 +67,8 @@ const SKILL_AREAS = [
   'Tooling',
 ]
 
-const groupSkills = (skills, domain) => {
-  const selected = skills.filter((skill) =>
-    matchesDomain(skill.domains, domain),
-  )
+const groupSkills = (skills, variant) => {
+  const selected = selectVariantSkills(skills, variant)
   const areas = [
     ...new Set([
       ...SKILL_AREAS,
@@ -153,6 +156,8 @@ const PILL_GAP_BEFORE = 1
 const LINKS_LABEL = 'Links: '
 const STACK_LABEL = 'Stack: '
 const ENTRY_SPACE_BEFORE = 10
+const UNBREAKABLE_ENTRY_MAX_BULLETS = 4
+const BROKEN_ENTRY_LEADING_BULLETS = 2
 
 const stackItemsText = (skills) => skills.join(' · ')
 
@@ -357,8 +362,17 @@ const buildDocument = ({ variant, data, socials, doc }) => {
   const entryLinksLine = (entry) =>
     linkRow({ items: resolveLinks(entry), label: LINKS_LABEL })
 
-  const measureEntry = (entry) => {
-    const summary = entry.resume?.summary ?? entry.summary ?? []
+  const entryBullets = (entry) => entry.resume?.summary ?? entry.summary ?? []
+
+  const bulletsKeptWithHeading = (entry) => {
+    const summary = entryBullets(entry)
+    return summary.length <= UNBREAKABLE_ENTRY_MAX_BULLETS
+      ? summary
+      : summary.slice(0, BROKEN_ENTRY_LEADING_BULLETS)
+  }
+
+  const measureEntryHead = (entry) => {
+    const summary = bulletsKeptWithHeading(entry)
     const skills = entry.resume?.skills ?? entry.skills
     const links = resolveLinks(entry)
     let height = measureText(entryHeadline(entry), {
@@ -468,7 +482,7 @@ const buildDocument = ({ variant, data, socials, doc }) => {
   })
 
   sectionHeading('Skills')
-  groupSkills(data.skills, variant.domain).forEach((group) => {
+  groupSkills(data.skills, variant).forEach((group) => {
     const label = `${group.title}: `
     doc.font(FONT.bold).fontSize(SIZE.body).fillColor(COLOR.text)
     doc.text(label, { width: contentWidth, continued: true })
@@ -483,10 +497,10 @@ const buildDocument = ({ variant, data, socials, doc }) => {
   const experienceEntries = data.experience
     .filter((entry) =>
       entry.resumeVariants
-        ? entry.resumeVariants.includes(variant.domain)
-        : matchesDomain(entry.domains, variant.domain),
+        ? entry.resumeVariants.includes(variant.key)
+        : matchesVariantDomains(entry.domains, variant),
     )
-    .filter((entry) => !(entry.break && variant.domain !== 'web'))
+    .filter((entry) => !(entry.break && !variant.domains.includes('web')))
   const listedExperienceIds = new Set(
     experienceEntries.filter((entry) => !entry.aside).map((entry) => entry.id),
   )
@@ -494,7 +508,7 @@ const buildDocument = ({ variant, data, socials, doc }) => {
   sectionHeading('Experience')
   experienceEntries.forEach((entry, index) => {
     if (index > 0) doc.y += ENTRY_SPACE_BEFORE
-    keepTogether(measureEntry(entry))
+    keepTogether(measureEntryHead(entry))
 
     entryHeading(entry)
     paragraph(entryMeta(entry), { color: COLOR.muted })
@@ -502,7 +516,7 @@ const buildDocument = ({ variant, data, socials, doc }) => {
     if (entrySkills?.length) stackLine(entrySkills)
     entryLinksLine(entry)
     doc.moveDown(0.25)
-    bullets(entry.resume?.summary ?? entry.summary ?? [])
+    bullets(entryBullets(entry))
   })
 
   const experienceById = new Map(
@@ -517,7 +531,7 @@ const buildDocument = ({ variant, data, socials, doc }) => {
     .filter(
       (project) =>
         project.resumeNote &&
-        matchesDomain(project.domains, variant.domain) &&
+        matchesVariantDomains(project.domains, variant) &&
         !listedExperienceIds.has(project.id),
     )
   if (resumeProjects.length) {
@@ -551,7 +565,7 @@ const buildDocument = ({ variant, data, socials, doc }) => {
   })
 }
 
-const writeVariant = async ({ domain, variant, data, socials }) => {
+const writeVariant = async ({ variant, data, socials }) => {
   const doc = new PDFDocument({
     size: 'A4',
     margins: {
@@ -564,8 +578,7 @@ const writeVariant = async ({ domain, variant, data, socials }) => {
       Title: `${data.name} — ${variant.title}`,
       Author: data.name,
       Subject: variant.summary.join(' '),
-      Keywords: data.skills
-        .filter((skill) => matchesDomain(skill.domains, domain))
+      Keywords: selectVariantSkills(data.skills, variant)
         .map((skill) => skill.label)
         .join(', '),
     },
@@ -579,7 +592,7 @@ const writeVariant = async ({ domain, variant, data, socials }) => {
   const target = join(outputDir, variant.file)
   const stream = createWriteStream(target)
   doc.pipe(stream)
-  buildDocument({ variant: { ...variant, domain }, data, socials, doc })
+  buildDocument({ variant, data, socials, doc })
   doc.end()
 
   await new Promise((done, fail) => {
@@ -608,8 +621,12 @@ export const generateResumePdfs = async () => {
   }
 
   return Promise.all(
-    Object.entries(resume.variants).map(([domain, variant]) =>
-      writeVariant({ domain, variant, data, socials }),
+    Object.entries(resume.variants).map(([key, variant]) =>
+      writeVariant({
+        variant: { ...variant, key, domains: variant.domains ?? [key] },
+        data,
+        socials,
+      }),
     ),
   )
 }

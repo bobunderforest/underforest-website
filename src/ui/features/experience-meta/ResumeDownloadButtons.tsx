@@ -3,11 +3,12 @@ import { DisketteIcon } from 'ui/common/cyber-kit/DisketteIcon'
 import {
   RESUME_VARIANTS,
   resumeFileHref,
+  type ResumeVariant,
 } from 'ui/features/experience-data/experience-data'
-import type { Domain } from 'ui/features/experience-data/types'
 import { cns } from 'utils/formatters/classnames'
 
-export const RESUME_DOWNLOADS: { variant: Domain; label: string }[] = [
+export const RESUME_DOWNLOADS: { variant: ResumeVariant; label: string }[] = [
+  { variant: 'interactive', label: 'Resume_Interactive.PDF' },
   { variant: 'web', label: 'Resume_Frontend.PDF' },
   { variant: 'gamedev', label: 'Resume_Gamedev.PDF' },
 ]
@@ -20,8 +21,8 @@ export const ResumeDownloadButtons = ({
   <div
     className={cns(
       `
-        grid grid-cols-2 gap-3
-        tablet-s:grid-cols-1
+        grid grid-cols-3 gap-3
+        desktop-s:grid-cols-1
       `,
       className,
     )}

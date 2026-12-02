@@ -21,6 +21,39 @@
         "Collaborated on Ocean Threshold, an artist-led VR project; shipped “Gnarly Crawl”, a VR game, as sole developer.",
         "I am excited about contributing to creative, passion-driven projects."
       ]
+    },
+    "interactive": {
+      "file": "Resume_Dmitrii_Podlesnyi_Interactive.pdf",
+      "title": "Interactive Developer · Web & Unity/Unreal",
+      "domains": ["web", "gamedev"],
+      "skills": [
+        "React",
+        "TypeScript",
+        "CSS / Sass / Tailwind",
+        "Astro / Next.js",
+        "Vue.js",
+        "Three.js / R3F",
+        "GLSL / Shaders",
+        "Canvas / 2D",
+        "Unreal Engine",
+        "C++ / Blueprints",
+        "VR / XR",
+        "Unity",
+        "Profiling",
+        "Node.js",
+        "Express",
+        "Vite / Webpack",
+        "Storybook",
+        "Jest / TDD",
+        "Git Version Control"
+      ],
+      "summary": [
+        "I am an interactive developer with 10+ years of experience in web development working with React and TypeScript. I care about the details and I like to make a software feel good.",
+        "I enjoy building immersive experiences, not only on the web but also in game engines. I built a WebAR product showcase, shipped a VR game for Meta Quest 3 as sole developer, and programmed VR interactions for Ocean Threshold, an artist-led immersive experience.",
+        "I care about performance: I test and profile on the target device, keep animations smooth, and hold a strict frame budget.",
+        "I use AI-assisted tooling for scaffolding, refactors, code review, and architecture research.",
+        "I like shaping ideas with designers and producers and seeing them through to a polished release."
+      ]
     }
   }
 }
